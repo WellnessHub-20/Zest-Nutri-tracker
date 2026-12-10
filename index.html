@@ -129,12 +129,13 @@ footer a{color:var(--deep)}
 /* ===== Nutrition Articles hub ===== */
 .hubhero{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:22px;align-items:center;margin-bottom:22px}
 .hubhero img,.hubcard img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:var(--r-sm);display:block;background:var(--fill)}
-.hubgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-bottom:22px}
-.hubcard{padding:14px}.hubcard h3{font-size:17px;margin:8px 0 4px;line-height:1.3}
+.hubgrid{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:22px}
+.hubcard{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:center;padding:14px}.hubcard.noimg{grid-template-columns:1fr}.hubcard h3{font-size:17px;margin:6px 0 4px;line-height:1.3}
 .hublist{list-style:none;margin:0;padding:0}.hublist li{padding:8px 0;border-bottom:1px solid var(--line)}.hublist li:last-child{border-bottom:0}
 a.btn{text-decoration:none;display:inline-block}
 .hubties{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 @media(max-width:800px){.hubhero{grid-template-columns:1fr}}
+@media(max-width:520px){.hubcard{grid-template-columns:110px minmax(0,1fr);gap:12px}.hubcard h3{font-size:15px}}
 </style>
 </head>
 <body>
@@ -429,7 +430,7 @@ function rDash(){
     hero='<div class="box hubhero"><div>'+(f.heroImage?'<img src="'+eh(f.heroImage)+'" alt="'+eh(f.heroAlt||"")+'" loading="lazy">':"")+'</div><div><span class="pill ok">'+eh(f.category||"Article")+'</span> <span class="mute">'+eh(hubMeta(f))+'</span><h2 style="font-size:26px;line-height:1.2;margin:8px 0">'+eh(f.title)+'</h2><p>'+eh(f.excerpt)+'</p><p><a class="btn p" href="'+eh(hubUrl(f.url))+'" target="_blank" rel="noopener">Read on the Blog</a></p>'+
       (ties.length?'<div class="hubties"><span class="mute">Related in the app:</span>'+ties.map(function(t){return '<button type="button" class="btn" data-s="'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div>':"")+'</div></div>';
     var rest=list.slice(1);if(rest.length>1){var k=Math.floor(Date.now()/864e5)%rest.length;rest=rest.slice(k).concat(rest.slice(0,k))}rest=rest.slice(0,3);
-    if(rest.length)fresh='<h2>Fresh Picks</h2><div class="hubgrid">'+rest.map(function(p){return '<div class="box hubcard">'+(p.heroImage?'<img src="'+eh(p.heroImage)+'" alt="'+eh(p.heroAlt||"")+'" loading="lazy">':"")+'<div style="margin-top:8px"><span class="pill ok">'+eh(p.category||"Article")+'</span> <span class="mute">'+eh(hubMeta(p))+'</span></div><h3><a href="'+eh(hubUrl(p.url))+'" target="_blank" rel="noopener">'+eh(p.title)+'</a></h3><p class="mute" style="margin:0">'+eh(p.excerpt)+'</p></div>'}).join("")+'</div>'}
+    if(rest.length)fresh='<h2>Fresh Picks</h2><div class="hubgrid">'+rest.map(function(p){return '<div class="box hubcard'+(p.heroImage?"":" noimg")+'">'+(p.heroImage?'<img src="'+eh(p.heroImage)+'" alt="'+eh(p.heroAlt||"")+'" loading="lazy">':"")+'<div><span class="pill ok">'+eh(p.category||"Article")+'</span> <span class="mute">'+eh(hubMeta(p))+'</span><h3><a href="'+eh(hubUrl(p.url))+'" target="_blank" rel="noopener">'+eh(p.title)+'</a></h3><p class="mute" style="margin:0">'+eh(p.excerpt)+'</p></div></div>'}).join("")+'</div>'}
   var more='<div class="box"><h2>More to explore</h2><ul class="hublist"><li><a href="'+HUB_BLOG+'" target="_blank" rel="noopener"><b>All articles on the Wellness Blog</b></a></li>'+all.map(function(p){return '<li><a href="'+eh(hubUrl(p.url))+'" target="_blank" rel="noopener">'+eh(p.title)+'</a> <span class="mute">· '+eh(p.category||"")+'</span></li>'}).join("")+'</ul></div>';
   $("dash").innerHTML='<h1>Today’s Nutrition Reads</h1><p class="mute" style="font-size:15px;margin:-6px 0 16px">Practical, non-judgmental articles from <a href="'+HUB_BLOG+'" target="_blank" rel="noopener">Wellness Blog | Zest for Health Hub</a>.</p>'+chips+hero+fresh+more+(REC.length?"":'<div style="margin-top:16px">'+cl()+'</div>')+noteHtml()}
 function cl(){var d=[setup,ING.length>0,REC.length>0],n=d.filter(Boolean).length,

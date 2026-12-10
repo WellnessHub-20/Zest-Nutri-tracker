@@ -126,13 +126,22 @@ select{max-width:100%}
 }
 footer{max-width:1100px;margin:0 auto;padding:0 20px 28px;color:var(--mute);font-size:13px}
 footer a{color:var(--deep)}
+/* ===== Nutrition Articles hub ===== */
+.hubhero{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:22px;align-items:center;margin-bottom:22px}
+.hubhero img,.hubcard img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:var(--r-sm);display:block;background:var(--fill)}
+.hubgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-bottom:22px}
+.hubcard{padding:14px}.hubcard h3{font-size:17px;margin:8px 0 4px;line-height:1.3}
+.hublist{list-style:none;margin:0;padding:0}.hublist li{padding:8px 0;border-bottom:1px solid var(--line)}.hublist li:last-child{border-bottom:0}
+a.btn{text-decoration:none;display:inline-block}
+.hubties{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(max-width:800px){.hubhero{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
   <a class="logo" href="https://zestforhealth.ca" aria-label="Zest for Health Hub home"><img src="https://static.websitebuilder-cdn.com/b8a865ecf538791a/media/img/user-image-4f6372f9-8ebb-4292-bcb4-6a0cd83b46f9.e64b0ab405b043e88f8aa5e6722ac924.db6d042e42294bdba32b8ca0bc45df52f058f54197ca73e006045e6462188b87.jpeg" alt="Zest for Health Hub" onerror="this.replaceWith(document.createTextNode('Zest for Health Hub'))"></a><span class="tag">Nutrition tracker</span>
   <nav id="nav" aria-label="Main">
-    <button data-s="dash">Today</button>
+    <button data-s="dash">Guidance</button>
     <button data-s="rec">Recipes</button>
     <button data-s="adj">Adjust</button>
     <button data-s="ing">Foods</button>
@@ -275,7 +284,7 @@ footer a{color:var(--deep)}
     <label class="row" style="cursor:pointer"><span><input type="radio" name="bp" value="m" checked> Monthly</span><span>$20.00 CAD / month</span></label>
     <label class="row" style="cursor:pointer"><span><input type="radio" name="bp" value="a"> Annual <span class="pill ok">Best value</span><br><span class="mute">$12.50 a month. You save $90.</span></span><span>$150.00 CAD / year</span></label>
     <div class="row t" style="margin-top:10px"><span>Due today</span><span id="pa">$20.00 CAD plus taxes</span></div>
-    <p><b>Included:</b> unlimited recipes and foods, nutrition per serving, a daily food diary, allergen flags, diet tags and printable recipes.</p>
+    <p><b>Included:</b> unlimited recipes and foods, nutrition per serving, a nutrition articles hub, allergen flags, diet tags and printable recipes.</p>
     <p class="mute">There is no free trial, so you are charged today. You can ask for a refund within 14 days (period to be confirmed). Cancel any time from Settings. Card details are entered on our payment provider’s secure page, so we never see or store your card number.</p>
     <button class="btn p" data-act="start" style="width:100%">Continue to secure payment</button>
     <p><button class="btn" data-go="su">Back</button></p>
@@ -295,12 +304,6 @@ footer a{color:var(--deep)}
   <h1>Settings</h1>
   <div class="box" style="max-width:520px">
     <p><label>Units<br><select><option>Metric (g, kg)</option><option>Imperial (oz, lb)</option></select></label></p>
-    <h2>Daily targets (optional)</h2>
-    <p class="mute">Leave these blank to see totals only. Zest for Health never sets a weight-loss goal for you.</p>
-    <p><label>Calories<br><input id="tg_cal" type="number" placeholder="Optional"></label></p>
-    <p><label>Sugars (g)<br><input id="tg_sug" type="number" placeholder="Optional"></label></p>
-    <p><label>Sodium (mg)<br><input id="tg_sod" type="number" placeholder="Optional"></label></p>
-    <p><label>Fibre (g)<br><input id="tg_fib" type="number" placeholder="Optional"></label></p>
     <p class="mute">Allergens tracked (Canada priority list):</p><p id="alist"></p>
     <button class="btn p">Save settings</button>
   </div>
@@ -384,8 +387,6 @@ function rAlg(){var h='<thead><tr><th>Recipe</th>'+AL.map(function(a){return '<t
 function rPri(){var h="";REC.forEach(function(r){var c=calc(r,1),mg=r.p?(1-c.cp/r.p)*100:0;
   h+='<tr><td>'+r.n+'</td><td>'+r.c+'</td><td class="n">'+m(c.cp)+'</td><td class="n">'+m(r.p)+'</td><td class="n">'+m(r.p*.85)+'</td><td class="n">'+m(r.p*.8)+'</td><td class="n"><span class="pill '+mcls(mg)+'">'+mg.toFixed(0)+'%</span></td></tr>'});
   $("plist").innerHTML=h||'<tr><td colspan="7" class="mute">Prices appear here once you have a recipe.</td></tr>'}
-var DIARY=[];
-var MEALS=["Breakfast","Lunch","Dinner","Snack"],WEEK=[1900,2150,1750,2000,2300,1850];
 function servingsOf(r){return r.sv||r.y*(r.u==="loaves"?12:1)}
 function nutOf(L){var n=[0,0,0,0,0,0,0,0],w=0;L.forEach(function(x){w+=x[1];var u=NU[x[0]];if(u)for(var i=0;i<8;i++)n[i]+=u[i]*x[1]/100});return{n:n,w:w}}
 function nps(L,sv){return nutOf(L).n.map(function(v){return v/(sv||1)})}
@@ -395,30 +396,47 @@ function rNut(){var r=REC[cur];if(!r)return;r.sv=Math.max(1,+$("nv").value||serv
   var row=function(a,b,c){return '<div class="row"><span>'+a+'</span><span>'+b+(c?' <span class="mute">'+c+'</span>':'')+'</span></div>'};
   $("np").innerHTML='<h2>Nutrition per serving</h2><p class="mute">1 serving is about '+g+' g (raw weight), from '+sv+' servings.</p><div class="row t"><span>Calories</span><span>'+Math.round(n[0])+'</span></div>'+
     row("Fat",f1(n[1])+" g",dv(n[1],75))+row("Saturated",f1(n[2])+" g",dv(n[2],20))+row("Carbohydrate",f1(n[3])+" g")+row("Fibre",f1(n[4])+" g",dv(n[4],28))+row("Sugars",f1(n[5])+" g",dv(n[5],100))+row("Protein",f1(n[6])+" g")+row("Sodium",Math.round(n[7])+" mg",dv(n[7],2300))+
-    '<p style="margin:10px 0 4px">Log <input id="lq" type="number" value="1" step="0.5" min="0.5" style="width:60px"> serving(s) as <select id="ml">'+MEALS.map(function(x){return '<option>'+x+'</option>'}).join("")+'</select> <button class="btn p" data-act="log">Add to diary</button></p><p class="mute" id="lm"></p><p class="mute">Sample values. % Daily Value is a general reference, not a personal target.</p>'}
-function mkR(i,q,meal){var r=REC[i],p=nps(r.l,servingsOf(r));return{n:r.n+" ("+q+(q===1?" serving":" servings")+")",meal:meal,v:p.map(function(x){return x*q})}}
-function mkF(i,g,meal){var f=ING[i],u=NU[f[0]]||[0,0,0,0,0,0,0,0];return{n:f[0]+" ("+g+" g)",meal:meal,v:u.map(function(x){return x*g/100})}}
-function sampleDiary(){var o=[];[["Banana Walnut Quick Bread",1,"Breakfast"],["Seeded Multigrain Pan Loaf",2,"Lunch"],["Oat & Applesauce Quick Bread",1,"Snack"]].forEach(function(a){var i=REC.map(function(r){return r.n}).indexOf(a[0]);if(i>-1)o.push(mkR(i,a[1],a[2]))});return o}
+    '<p class="mute" style="margin:10px 0 0">Sample values. % Daily Value is a general reference, not a personal target.</p>'}
 function noteHtml(){return '<div class="ban" style="margin-top:16px">'+'<b>Please note:</b> Zest for Health gives general nutrition information only. It is not medical advice, and it does not set weight-loss goals or calorie targets for you. Counting calories is not right for everyone, including anyone who has or has had an eating disorder. If tracking food causes you worry, talk with a doctor or a registered dietitian.'+'</div>'}
+var HUB_BLOG="https://blog.zestforhealth.ca/";
+var HUB_FALLBACK=[
+{slug:"date-fig-energy-bars",title:"Date and Fig Energy Bars with Roasted Nuts and Seeds",excerpt:"A make-ahead batch of 16 date and fig energy bars, weighed in grams and chilled overnight.",category:"Recipes",date:"2026-12-01",heroImage:"https://blog.zestforhealth.ca/images/illustrated-date-fig-bars-by-gemini.webp",heroAlt:"Nine date and fig energy bars cut into squares and stacked on a black square dish",url:"https://blog.zestforhealth.ca/date-fig-energy-bars/"},
+{slug:"how-to-read-nutrition-labels-without-overwhelm",title:"How to Read Nutrition Labels Without Overwhelm",excerpt:"A quick framework for spotting added sugars, fiber quality, and protein balance in everyday packaged foods.",category:"Nutrition",date:"2026-11-14",heroImage:"https://blog.zestforhealth.ca/images/2026-12-03-customer-aisle-4-reading-nutrition-facts-contempl-20261204003152.webp",heroAlt:"Illustrated shopper in a grocery aisle reading a nutrition facts label",url:"https://blog.zestforhealth.ca/how-to-read-nutrition-labels-without-overwhelm/"}];
+var HUB={posts:null,topic:"All",min:{},tried:false};
+var HUB_TOPICS=[["All",null],["Balanced Snacking",/snack|energy bar|\bbars?\b/i],["Nutrition Labels",/label|nutrition facts|added sugar/i],["Meal Timing",/meal timing|timing|breakfast|lunch|dinner/i],["Everyday Baking & Ingredients",/bak|recipe|ingredient|oat|flour|bread|muffin|nuts|seeds/i]];
+var HUB_MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function eh(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function hubUrl(u){return typeof u==="string"&&u.indexOf(HUB_BLOG)===0?u:HUB_BLOG}
+function hubDate(d){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");return m?HUB_MONTHS[+m[2]-1]+" "+(+m[3])+", "+m[1]:""}
+function hubMatch(p,t){var rx=null;HUB_TOPICS.forEach(function(x){if(x[0]===t)rx=x[1]});return rx?rx.test((p.title||"")+" "+(p.excerpt||"")+" "+(p.category||"")):true}
+function hubTies(p){var t=(p.title||"")+" "+(p.excerpt||""),o=[];
+  if(/bak|bread|muffin|recipe|oat|flour/i.test(t))o.push(["rec","Browse recipes"]);
+  if(/ingredient|oat|nut|seed|date|fig|label|grain|flour|sugar/i.test(t))o.push(["ing","Browse foods"]);
+  if(/nut|seed|allerg|peanut|sesame|milk|egg|wheat/i.test(t))o.push(["alg","Check allergens"]);
+  return o}
+function hubMeta(p){var m=HUB.min[p.url];return hubDate(p.date)+(m?" · about "+m+" min read":"")}
+function hubMin(){(HUB.posts||HUB_FALLBACK).slice(0,5).forEach(function(p){var u=hubUrl(p.url);if(u===HUB_BLOG||HUB.min[p.url])return;
+  fetch(u).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){var d=new DOMParser().parseFromString(h,"text/html"),el=d.querySelector("article")||d.querySelector("main")||d.body,w=((el&&el.textContent)||"").trim().split(/\s+/).length;if(w>50){HUB.min[p.url]=Math.max(1,Math.round(w/220));rDash()}}).catch(function(){})})}
+function hubLoad(){if(HUB.tried)return;HUB.tried=true;
+  fetch(HUB_BLOG+"posts.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){if(a&&a.length){HUB.posts=a.filter(function(p){return p&&p.title&&p.url});rDash()}hubMin()}).catch(function(){hubMin()})}
 function rDash(){
-  if(!REC.length&&!DIARY.length){$("dash").innerHTML='<h1>Today</h1><p class="mute">Nothing here yet. Finish these steps and your daily totals will appear.</p>'+cl()+noteHtml();return}
-  var T=[0,0,0,0,0,0,0,0];DIARY.forEach(function(e){e.v.forEach(function(x,i){T[i]+=x})});
-  var tg=function(id){return $(id)?+$(id).value||0:0};
-  var tile=function(l,v,u,t){return '<div class="tile" style="cursor:default"><b>'+v+'</b>'+l+(u?' ('+u+')':'')+(t?'<br><span class="mute">of '+t+'</span><i style="display:block;height:6px;margin-top:6px;background:var(--mute);width:'+Math.min(100,Math.round(parseFloat(v)/t*100))+'%"></i>':'')+'</div>'};
-  var tiles='<div class="tiles">'+tile("Calories",Math.round(T[0]),"",tg("tg_cal"))+tile("Protein",f1(T[6]),"g")+tile("Carbohydrate",f1(T[3]),"g")+tile("Fat",f1(T[1]),"g")+tile("Fibre",f1(T[4]),"g",tg("tg_fib"))+tile("Sugars",f1(T[5]),"g",tg("tg_sug"))+tile("Sodium",Math.round(T[7]),"mg",tg("tg_sod"))+'</div>';
-  var rows="";MEALS.forEach(function(ml){var es=DIARY.map(function(e,i){return[e,i]}).filter(function(x){return x[0].meal===ml});
-    rows+='<tr class="grp"><td colspan="3">'+ml+'</td></tr>';
-    rows+=es.length?es.map(function(x){return '<tr><td>'+x[0].n+'</td><td class="n">'+Math.round(x[0].v[0])+' cal</td><td><button class="btn" data-act="ddel" data-i="'+x[1]+'">Remove</button></td></tr>'}).join(""):'<tr><td colspan="3" class="mute">Nothing logged</td></tr>'});
-  var opt='<optgroup label="Recipes (servings)">'+REC.map(function(r,i){return '<option value="r'+i+'">'+r.n+'</option>'}).join("")+'</optgroup><optgroup label="Foods (grams)">'+ING.map(function(x,i){return x[1]!==IC[7]&&NU[x[0]]?'<option value="f'+i+'">'+x[0]+'</option>':''}).join("")+'</optgroup>';
-  var form='<div class="bar"><select id="dq" aria-label="Recipe or food">'+opt+'</select><input id="dn" type="number" value="1" step="0.5" min="0.5" style="width:80px" aria-label="Amount"><select id="dm" aria-label="Meal">'+MEALS.map(function(x){return '<option>'+x+'</option>'}).join("")+'</select><button class="btn p" data-act="dadd">Add to today</button><span class="mute">Recipes: servings. Foods: grams.</span></div>';
-  var mx=Math.max.apply(null,WEEK.concat([T[0],1])),wk=WEEK.concat([T[0]]).map(function(v,i){var d=["Sun","Mon","Tue","Wed","Thu","Fri","Today"][i];return '<div class="bl" style="grid-template-columns:50px 1fr 60px"><span>'+d+'</span><i style="width:'+Math.round(v/mx*100)+'%"></i><span>'+Math.round(v)+'</span></div>'}).join("");
-  $("dash").innerHTML='<h1>Today</h1>'+tiles+'<h2>Food diary</h2>'+form+'<div class="tw"><table><tbody>'+rows+'</tbody></table></div><div class="box" style="margin-top:16px"><h2>Last 7 days: calories</h2><div class="bars">'+wk+'</div><p class="mute">Earlier days are sample data. Totals only, no goals unless you set them in Settings.</p></div>'+noteHtml()}
-function cl(){var d=[setup,ING.length>0,REC.length>0,DIARY.length>0],n=d.filter(Boolean).length,
-  st=[["Set units and optional daily targets","You choose any targets. We never set weight-loss goals.",'<button class="btn" data-s="set">Open settings</button>'],
+  hubLoad();
+  var all=(HUB.posts||HUB_FALLBACK).slice().sort(function(a,b){return a.date<b.date?1:-1}),tp=HUB.topic,list=all.filter(function(p){return hubMatch(p,tp)});
+  var chips='<div class="bar" role="group" aria-label="Filter articles by topic">'+HUB_TOPICS.map(function(t){return '<button type="button" class="tab" data-tp="'+eh(t[0])+'" aria-pressed="'+(t[0]===tp)+'">'+eh(t[0])+'</button>'}).join("")+'</div>';
+  var hero="",fresh="";
+  if(!list.length){hero='<div class="box" style="margin-bottom:22px"><h2>Nothing under '+eh(tp)+' yet</h2><p>New articles are added to the blog regularly. <a href="'+HUB_BLOG+'" target="_blank" rel="noopener">Browse all articles on the Wellness Blog</a>.</p></div>'}
+  else{var f=list[0],ties=hubTies(f);
+    hero='<div class="box hubhero"><div>'+(f.heroImage?'<img src="'+eh(f.heroImage)+'" alt="'+eh(f.heroAlt||"")+'" loading="lazy">':"")+'</div><div><span class="pill ok">'+eh(f.category||"Article")+'</span> <span class="mute">'+eh(hubMeta(f))+'</span><h2 style="font-size:26px;line-height:1.2;margin:8px 0">'+eh(f.title)+'</h2><p>'+eh(f.excerpt)+'</p><p><a class="btn p" href="'+eh(hubUrl(f.url))+'" target="_blank" rel="noopener">Read on the Blog</a></p>'+
+      (ties.length?'<div class="hubties"><span class="mute">Related in the app:</span>'+ties.map(function(t){return '<button type="button" class="btn" data-s="'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div>':"")+'</div></div>';
+    var rest=list.slice(1);if(rest.length>1){var k=Math.floor(Date.now()/864e5)%rest.length;rest=rest.slice(k).concat(rest.slice(0,k))}rest=rest.slice(0,3);
+    if(rest.length)fresh='<h2>Fresh Picks</h2><div class="hubgrid">'+rest.map(function(p){return '<div class="box hubcard">'+(p.heroImage?'<img src="'+eh(p.heroImage)+'" alt="'+eh(p.heroAlt||"")+'" loading="lazy">':"")+'<div style="margin-top:8px"><span class="pill ok">'+eh(p.category||"Article")+'</span> <span class="mute">'+eh(hubMeta(p))+'</span></div><h3><a href="'+eh(hubUrl(p.url))+'" target="_blank" rel="noopener">'+eh(p.title)+'</a></h3><p class="mute" style="margin:0">'+eh(p.excerpt)+'</p></div>'}).join("")+'</div>'}
+  var more='<div class="box"><h2>More to explore</h2><ul class="hublist"><li><a href="'+HUB_BLOG+'" target="_blank" rel="noopener"><b>All articles on the Wellness Blog</b></a></li>'+all.map(function(p){return '<li><a href="'+eh(hubUrl(p.url))+'" target="_blank" rel="noopener">'+eh(p.title)+'</a> <span class="mute">· '+eh(p.category||"")+'</span></li>'}).join("")+'</ul></div>';
+  $("dash").innerHTML='<h1>Today’s Nutrition Reads</h1><p class="mute" style="font-size:15px;margin:-6px 0 16px">Practical, non-judgmental articles from <a href="'+HUB_BLOG+'" target="_blank" rel="noopener">Wellness Blog | Zest for Health Hub</a>.</p>'+chips+hero+fresh+more+(REC.length?"":'<div style="margin-top:16px">'+cl()+'</div>')+noteHtml()}
+function cl(){var d=[setup,ING.length>0,REC.length>0],n=d.filter(Boolean).length,
+  st=[["Set your units","Choose metric or imperial in Settings.",'<button class="btn" data-s="set">Open settings</button>'],
   ["Add foods","Start from our list of common foods, or add one from a label.",'<button class="btn p" data-act="starter">Load starter list</button> <button class="btn" data-s="ing">Add manually</button>'],
-  ["Create your first recipe","Choose foods and amounts to see nutrition, allergens and diet tags.",'<button class="btn p" data-act="newrec">+ New recipe</button>'],
-  ["Log what you ate","Add a serving of a recipe or a food to today.",'<button class="btn" data-s="rec">Choose a recipe</button>']];
-  return '<div class="box"><h2>Set up your account: '+n+' of 4 done</h2>'+st.map(function(x,i){return '<div class="row" style="align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0"><span><b>'+(d[i]?"\u2713 ":"")+x[0]+'</b><br><span class="mute">'+x[1]+'</span></span><span>'+(d[i]?'<span class="pill ok">Done</span>':x[2])+'</span></div>'}).join("")+'</div>'}
+  ["Create your first recipe","Choose foods and amounts to see nutrition, allergens and diet tags.",'<button class="btn p" data-act="newrec">+ New recipe</button>']];
+  return '<div class="box"><h2>Set up your account: '+n+' of 3 done</h2>'+st.map(function(x,i){return '<div class="row" style="align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0"><span><b>'+(d[i]?"\u2713 ":"")+x[0]+'</b><br><span class="mute">'+x[1]+'</span></span><span>'+(d[i]?'<span class="pill ok">Done</span>':x[2])+'</span></div>'}).join("")+'</div>'}
 function rEdit(){rNut();var r=REC[cur],by=+$("by").value||1,sc=+$("sc").value||1;
   if(document.activeElement===$("tg")&&+$("tg").value){sc=+$("tg").value/by;$("sc").value=+sc.toFixed(2)}
   $("rname").textContent=r.n;$("rcat").value=r.c;$("yu").textContent=r.u;
@@ -457,7 +475,7 @@ function rLab(){var r=REC[+$("lr").value||0];if(!r){$("pl").innerHTML='<p class=
   var s=r.l.slice().sort(function(a,b){return b[1]-a[1]}),cs=[];
   var nm=s.map(function(x){var c=CL[x[0]];if(c&&cs.indexOf(c)<0)cs.push(c);var t=x[0].split(",")[0].toLowerCase();return c?"<b>"+t+"</b>":t});
   $("pl").innerHTML='<h2>'+r.n+'</h2><p><b>Ingredients:</b> '+nm.join(", ")+'.</p><p><b>Contains:</b> '+(cs.length?cs.join(", "):"no priority allergens")+'.</p><p><b>May contain:</b> '+$("mc").value.toLowerCase()+'.</p><p class="mute">Net weight: ___ g &nbsp; Best before: ___<br>Zest for Health, [business address], zestforhealth.ca</p>'}
-function rWel(){$("wel").innerHTML='<div class="steps"><span>1 Account</span><span>2 Subscribe</span><b>3 Set up</b></div><h1>Welcome to Zest for Health</h1><p>Your account is ready and empty. Four short steps take you to your first costed recipe.</p>'+cl()+'<p><button class="btn" data-s="dash">Skip to dashboard</button></p>'}
+function rWel(){$("wel").innerHTML='<div class="steps"><span>1 Account</span><span>2 Subscribe</span><b>3 Set up</b></div><h1>Welcome to Zest for Health</h1><p>Your account is ready and empty. Three short steps take you to your first costed recipe.</p>'+cl()+'<p><button class="btn" data-s="dash">Skip to dashboard</button></p>'}
 var GR=["Flours and dry","Liquids","Eggs","Fats","Sweeteners","Nuts and seeds","Fruit","Leaveners, salt, flavour"];
 var TIP={"Liquids":["a drier, denser crumb","a wetter crumb that may stay gummy"],"Eggs":["less structure and lift","a firmer, more rubbery crumb"],"Fats":["a drier, tougher crumb","a greasier, flatter loaf"],"Sweeteners":["a paler crust and less moisture","a darker crust and a stickier crumb"],"Nuts and seeds":["less crunch and texture","a heavier batter that may sink"],"Fruit":["less moisture and sweetness","a wetter crumb that may sink"],"Leaveners, salt, flavour":["less rise or flavour","too much rise, or a bitter taste"]};
 var SUBS={"Honey":[["Maple syrup",1,"Similar sweetness and moisture."],["Brown sugar",.8,"Drier, so add a little liquid."],["Molasses",.8,"Stronger flavour, darker crumb."]],"Maple syrup":[["Honey",1,"Not vegan."],["Brown sugar",.8,"Drier, so add a little liquid."]],"Butter":[["Olive oil",.8,"About 80% by weight. Softer crumb, no dairy."],["Coconut oil",1,"Dairy free, firmer when cool."],["Applesauce, unsweetened",.5,"Cuts fat. Softer, moister crumb."]],"Eggs, whole":[["Ground flax",.14,"A flax egg needs water too.",["Water",.9]],["Applesauce, unsweetened",1,"Moist, but less lift."],["Plain yogurt",1,"Moist and tender."]],"Buttermilk":[["Water",1,"Loses acidity, so you may need less baking soda."],["Plain yogurt",1,"Similar acidity and thickness."],["Oat milk",1,"Dairy free, less acidic."]],"All-purpose flour":[["Whole wheat flour",1,"Thirstier: add 5 to 10% more liquid."],["Spelt flour",1,"Nutty and tender. Still wheat."],["Oat flour",.9,"Softer, less gluten structure."]],"Whole wheat flour":[["All-purpose flour",1,"Lighter crumb, less fibre."],["Spelt flour",1,"Milder than whole wheat."],["Rye flour",.5,"Denser. Use half."]],"Walnut pieces":[["Sunflower seeds",1,"Nut free swap."],["Pumpkin seeds",1,"Nut free swap."],["Pecans",1,"Similar texture."],["Almonds, sliced",1,"Lighter crunch."]],"Pecans":[["Sunflower seeds",1,"Nut free swap."],["Walnut pieces",1,"Similar texture."],["Pumpkin seeds",1,"Nut free swap."]],"Applesauce, unsweetened":[["Bananas",1,"Sweeter and moister."],["Pumpkin puree",1,"Earthier and moist."]],"Olive oil":[["Avocado oil",1,"Milder flavour."],["Coconut oil",1,"Firmer when cool."]],"Raisins":[["Dates, chopped",1,"Softer and sweeter."],["Dried cranberries",1,"Tarter."]]};
@@ -556,12 +574,9 @@ document.addEventListener("click",function(e){
   if(ac){var a=ac.dataset.act,cp=function(x){return JSON.parse(JSON.stringify(x))};
     if(a==="newrec"){REC.push({n:"New recipe",c:RC[0],y:12,u:"pieces",p:0,t:[],l:[]});cur=REC.length-1;rAll();open(cur)}
     else if(a==="addline"){var r=REC[cur],u=ING.filter(function(x){return x[1]!==IC[7]&&!r.l.some(function(l){return l[0]===x[0]})})[0];if(u){r.l.push([u[0],100]);rEdit()}else{show("ing")}}
-    else if(a==="log"){var lr=REC[cur];if(lr){DIARY.push(mkR(cur,+$("lq").value||1,$("ml").value));$("lm").textContent="Added to today\u2019s diary."}}
-    else if(a==="dadd"){var dv2=$("dq").value,dq=+$("dn").value||1;if(dv2[0]==="r")DIARY.push(mkR(+dv2.slice(1),dq,$("dm").value));else DIARY.push(mkF(+dv2.slice(1),dq,$("dm").value));rDash()}
-    else if(a==="ddel"){DIARY.splice(+ac.dataset.i,1);rDash()}
     else if(a==="starter"){ING=cp(ING0);idx();rAll();$("sn").classList.remove("hide");show("ing")}
-    else if(a==="start"){$("sn").classList.add("hide");ING=[];REC=[];idx();cur=0;setup=false;DIARY=[];rAll();show("wel")}
-    else if(a==="demo"){$("sn").classList.add("hide");ING=cp(ING0);REC=cp(REC0);idx();cur=0;DIARY=sampleDiary();rAll();show("dash")}
+    else if(a==="start"){$("sn").classList.add("hide");ING=[];REC=[];idx();cur=0;setup=false;rAll();show("wel")}
+    else if(a==="demo"){$("sn").classList.add("hide");ING=cp(ING0);REC=cp(REC0);idx();cur=0;rAll();show("dash")}
     return}
   var dl=e.target.closest("[data-del],[data-yes],[data-no]");
   if(dl){var y=dl.dataset.yes;
@@ -586,7 +601,8 @@ $("prt").addEventListener("change",rPrint);
 $("swp").addEventListener("input",swpEv);$("swp").addEventListener("change",swpEv);
 $("addp").addEventListener("input",addEv);$("addp").addEventListener("change",addEv);
 $("pay").addEventListener("change",updPay);$("pay").addEventListener("input",updPay);
-DIARY=sampleDiary();rAll();show("dash");
+$("dash").addEventListener("click",function(e){var c=e.target.closest("[data-tp]");if(c){HUB.topic=c.dataset.tp;rDash();var b=$("dash").querySelector('[data-tp][aria-pressed="true"]');if(b)b.focus()}});
+rAll();show("dash");
 function hashGo(){if(location.hash==="#signup")show("su")}hashGo();window.addEventListener("hashchange",hashGo);
 })();
 </script>
